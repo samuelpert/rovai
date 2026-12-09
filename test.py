@@ -1,3 +1,4 @@
+import html
 import json
 import re
 import sys
@@ -16,6 +17,12 @@ def fetch():
         return json.load(response)
 
 
+def clean(markup):
+    text = re.sub(r"</(p|li|h\d|div)>|<br\s*/?>", "\n", markup)
+    text = html.unescape(re.sub(r"<[^>]+>", "", text))
+    return "\n".join(line.strip() for line in text.splitlines() if line.strip())
+
+
 def parse(record):
     title = record["Title"]
     level = re.search(r"Level (\d)", title)
@@ -24,6 +31,7 @@ def parse(record):
         "level": int(level.group(1)) if level else None,
         "url": record["Link"],
         "updated": record["Updated"],
+        "summary": clean(record["Summary"]),
     }
 
 
@@ -34,7 +42,8 @@ def main():
     matches = [a for a in advisories if query.lower() in a["country"].lower()]
     if not matches:
         sys.exit(f"No advisory found for {query}")
-    print(json.dumps(matches, indent=2))
+    for a in matches:
+        print(f"\n{a['country']} | Level {a['level']} | {a['updated'][:10]}\n{a['url']}\n\n{a['summary']}")
 
 
 if __name__ == "__main__":

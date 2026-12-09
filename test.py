@@ -3,6 +3,10 @@ import re
 import sys
 import urllib.request
 
+import truststore
+
+truststore.inject_into_ssl()
+
 URL = "https://cadataapi.state.gov/api/TravelAdvisories"
 
 

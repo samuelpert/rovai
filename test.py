@@ -18,7 +18,7 @@ def fetch():
 
 
 def clean(markup):
-    text = re.sub(r"</(p|li|h\d|div)>|<br\s*/?>", "\n", markup)
+    text = re.sub(r"</?(p|li|ul|ol|h\d|div)\b[^>]*>|<br\s*/?>", "\n", markup)
     text = html.unescape(re.sub(r"<[^>]+>", "", text))
     return "\n".join(line.strip() for line in text.splitlines() if line.strip())
 
